@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import PostCard from '../../components/PostCard.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+const cats = ['Todos', ...new Set(posts.flatMap((p) => p.data.categories))];
+---
+<Base title="Blog" description="Artículos sobre ecommerce, dropshipping y negocios online.">
+  <section class="page-hero"><h1>¡ESTO SOLO ES UN BLOG!</h1><div class="rule c" style="width:140px"></div></section>
+  <section style="background:var(--soft);padding:50px 0 100px">
+    <div class="wrap">
+      <div style="display:flex;gap:16px;justify-content:space-between;align-items:center;flex-wrap:wrap">
+        <div id="filters" style="display:flex;gap:8px;flex-wrap:wrap">
+          {cats.map((c, i) => <button data-cat={c} aria-pressed={i === 0 ? 'true' : 'false'} class="filter">{c}</button>)}
+        </div>
+        <input id="q" type="search" placeholder="Buscar artículos…" style="flex:0 1 300px;min-width:200px;padding:12px 18px;border-radius:999px;border:1.5px solid #dfe2ea;background:#fff;outline:none" />
+      </div>
+      <div id="posts" class="grid" style="margin-top:36px">{posts.map((p) => <PostCard post={p} />)}</div>
+      <p id="empty" hidden style="text-align:center;color:#6b7380;margin-top:40px">No hay artículos con ese filtro.</p>
+    </div>
+  </section>
+</Base>
+<style is:global>
+  .filter{border:1.5px solid #dfe2ea;background:#fff;color:var(--ink);font-weight:600;font-size:13px;padding:8px 16px;border-radius:999px;cursor:pointer;transition:all .2s}
+  .filter[aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+</style>
+<script>
+  let cat = 'Todos';
+  const q = document.getElementById('q') as HTMLInputElement;
+  const cards = [...document.querySelectorAll<HTMLElement>('#posts > a')];
+  const apply = () => {
+    const t = q.value.toLowerCase().trim();
+    let n = 0;
+    cards.forEach((c) => {
+      const ok = (cat === 'Todos' || c.dataset.cats!.split('|').includes(cat)) && (!t || c.dataset.text!.includes(t));
+      c.style.display = ok ? '' : 'none'; if (ok) n++;
+    });
+    document.getElementById('empty')!.hidden = n > 0;
+  };
+  document.querySelectorAll<HTMLButtonElement>('.filter').forEach((b) => b.addEventListener('click', () => {
+    cat = b.dataset.cat!;
+    document.querySelectorAll('.filter').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    apply();
+  }));
+  q.addEventListener('input', apply);
+</script>

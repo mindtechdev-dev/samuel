@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { site } from '../data/site';
+---
+<Base title="Contacto" description="Escríbeme: ideas, proyectos o simplemente saludar.">
+  <section style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr))">
+    <div style="padding:80px 48px 80px max(24px,calc((100vw - 1180px)/2 + 24px));display:flex;flex-direction:column;justify-content:center">
+      <div style="display:flex;align-items:center;gap:20px">
+        <h1 style="font-weight:800;font-size:clamp(38px,5vw,60px)">CONTACTO</h1>
+        <div style="flex:1;height:3px;background:var(--gold);border-radius:2px"></div>
+      </div>
+      <p style="font-size:17px;line-height:1.7;color:#3b4350;margin:22px 0 0">¿Tienes algo en mente? ¿Una idea increíble, un proyecto emocionante o simplemente quieres saludar? <b><i>¡Estoy aquí para escucharte!</i></b></p>
+      <p style="font-size:17px;line-height:1.7;color:#3b4350;margin:14px 0 0">Completa el formulario aquí abajo, envíame un correo o busca señales de humo en el cielo <b>(aunque el formulario es más rápido)</b>. Prometo responderte tan pronto como pueda, porque sé que tu tiempo es valioso.</p>
+      <div style="display:flex;flex-direction:column;gap:22px;margin-top:34px">
+        <div style="display:flex;gap:16px;align-items:center"><span class="circle" style="width:50px;height:50px">@</span><div><div style="font-family:Poppins;font-weight:700">CORREO ELECTRÓNICO</div><a href={'mailto:' + site.email}>{site.email}</a></div></div>
+        <div style="display:flex;gap:16px;align-items:center"><span class="circle" style="width:50px;height:50px">IG</span><div><div style="font-family:Poppins;font-weight:700">INSTAGRAM</div><a href="https://instagram.com/soysamiruiz" target="_blank" rel="noopener">@soysamiruiz</a></div></div>
+      </div>
+    </div>
+    <div style="background:var(--lav);padding:80px 24px;display:grid;place-items:center">
+      <form class="js-form" action={site.formContacto} method="POST" data-ok="¡Mensaje enviado! Te respondo pronto." style="width:min(100%,560px);background:#fff;border-radius:20px;padding:30px;display:flex;flex-direction:column;gap:14px;box-shadow:0 24px 60px rgba(2,44,67,.25)">
+        <input class="field" required name="nombre" placeholder="Nombre" />
+        <input class="field" required type="email" name="email" placeholder="Correo electrónico" />
+        <input class="field" name="telefono" placeholder="Teléfono" />
+        <textarea class="field" required name="mensaje" rows="6" placeholder="Mensaje" style="resize:vertical"></textarea>
+        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+          <span class="js-msg" style="font-size:14px;font-weight:600"></span>
+          <button class="btn">Enviar mensaje</button>
+        </div>
+      </form>
+    </div>
+  </section>
+</Base>

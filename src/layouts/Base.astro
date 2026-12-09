@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import Socials from '../components/Socials.astro';
+import { site } from '../data/site';
+const { title, description = site.description, image = '/img/sami.jpg' } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [['/', 'INICIO'], ['/libros', 'LIBROS'], ['/blog', 'BLOG'], ['/videos', 'VIDEOS'], ['/contacto', 'CONTACTO']];
+const isActive = (href: string) => (href === '/' ? path === '/' : path.startsWith(href));
+const fullTitle = title ? title + ' | Samuel Ruiz' : 'Samuel Ruiz | Todos me llaman Sami';
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={new URL(path, Astro.site)} />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={new URL(image, Astro.site)} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="/img/sami.jpg" />
+</head>
+<body>
+  <header style="position:sticky;top:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid #eceef3">
+    <div class="wrap" style="padding-block:14px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap">
+      <a href="/" style="font-family:Poppins;font-weight:500;font-size:24px;letter-spacing:.02em;color:#3a3f47">SAMUEL RUIZ</a>
+      <nav style="display:flex;gap:26px;flex-wrap:wrap">
+        {nav.map(([href, label]) => (
+          <a href={href} style={`font-family:Poppins;font-weight:700;font-size:13px;letter-spacing:.04em;padding:6px 0;color:${isActive(href) ? '#5a6cf0' : 'var(--ink)'};border-bottom:2px solid ${isActive(href) ? 'var(--gold)' : 'transparent'}`}>{label}</a>
+        ))}
+      </nav>
+      <a class="btn" href={site.youtube} target="_blank" rel="noopener" style="padding:10px 20px;font-size:14px">Ver Canal ▶</a>
+    </div>
+  </header>
+
+  <main><slot /></main>
+
+  <footer style="border-top:1px solid #eceef3">
+    <div class="wrap" style="padding-block:70px 30px;display:grid;gap:44px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))">
+      <div>
+        <h4 style="font-weight:800;font-size:22px">YO SOY SAMI</h4>
+        <div class="rule" style="width:80px;margin:12px 0 18px"></div>
+        <p style="margin:0 0 10px;font-size:14px;line-height:1.7">Solo soy un tipo loco que intenta ser un poco mejor cada día.</p>
+        <p style="margin:0;font-size:14px;line-height:1.7">Y si no te gusta como soy te puedes ir a la <b>Mie#%$!!</b></p>
+      </div>
+      <div>
+        <h4 style="font-weight:800;font-size:22px">SÍGUEME!!</h4>
+        <div class="rule" style="width:80px;margin:12px 0 18px"></div>
+        <Socials />
+      </div>
+      <div>
+        <h4 style="font-weight:800;font-size:22px">SUSCRÍBETE!!</h4>
+        <div class="rule" style="width:80px;margin:12px 0 18px"></div>
+        <p style="margin:0 0 16px;font-size:14px;line-height:1.7">Suscríbete a mi newsletter y entérate de las locuras y descubrimientos que hago. Esto es sin filtro, solo para máquinas de verdad.</p>
+        <form class="js-form" action={site.formNewsletter} method="POST" data-ok="¡Listo, máquina! Ya estás dentro." style="display:flex;flex-direction:column;gap:10px">
+          <input class="field" required type="email" name="email" placeholder="Correo electrónico" />
+          <button class="btn" style="justify-content:center">Suscribirse</button>
+          <span class="js-msg" style="font-size:13px;font-weight:600;color:#2f8f5b"></span>
+        </form>
+      </div>
+    </div>
+    <div class="wrap" style="padding-bottom:30px">
+      <div style="background:#e9edf2;border-radius:999px;padding:14px;text-align:center;font-size:13px;font-weight:600;color:var(--navy)">Copyright © {new Date().getFullYear()} – Todos los derechos reservados.</div>
+    </div>
+  </footer>
+
+  <script>
+    // Animación al hacer scroll
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    // Envío de formularios sin recargar (Formspree)
+    document.querySelectorAll<HTMLFormElement>('.js-form').forEach((f) => f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const msg = f.querySelector('.js-msg') as HTMLElement;
+      const btn = f.querySelector('button') as HTMLButtonElement;
+      btn.disabled = true;
+      try {
+        const r = await fetch(f.action, { method: 'POST', body: new FormData(f), headers: { Accept: 'application/json' } });
+        if (!r.ok) throw 0;
+        f.reset(); msg.style.color = '#2f8f5b'; msg.textContent = f.dataset.ok || '¡Enviado!';
+      } catch { msg.style.color = '#c0392b'; msg.textContent = 'Algo falló. Escríbeme a hola@samiruiz.com'; }
+      btn.disabled = false;
+    }));
+  </script>
+</body>
+</html>
